@@ -1,15 +1,16 @@
 from typing import Annotated, TypeVar, Type
 from fastapi.params import Depends, Cookie
 from fastapi.security import APIKeyCookie
-from redis import Redis
+from redis.asyncio import Redis
 from starlette.requests import Request
 
-from app.core.exceptions import UnsupportedMediaTypeError, InvalidTokenError
-from app.core.providers import get_uow
+from app.core.exceptions import UnsupportedMediaTypeError, InvalidTokenError, InvalidRequestError
+from app.core.providers import get_uow, get_task_queue_service
 from app.core.redis import get_redis
 from app.core.unit_of_work import SqlAlchemyUnitOfWork
 from app.models import User
 from app.repositories.session_repository import SessionRepository
+from app.services.task_queue_service import TaskQueueService
 from app.use_cases.auth_helpers import parse_token
 from app.use_cases.create_column import CreateColumnCase
 from app.use_cases.create_task import CreateTaskCase
@@ -46,9 +47,10 @@ def use_case(case_cls: Type[T]):
 
 def get_register_user_use_case(
         uow: Annotated[SqlAlchemyUnitOfWork, Depends(get_uow)],
-        session_repo: Annotated[SessionRepository, Depends(get_session_repo)]
+        session_repo: Annotated[SessionRepository, Depends(get_session_repo)],
+        task_queue: Annotated[TaskQueueService, Depends(get_task_queue_service)],
 ) -> RegisterCase:
-    return RegisterCase(uow, session_repo)
+    return RegisterCase(uow, session_repo, task_queue)
 
 
 def get_refresh_token_use_case(
@@ -85,13 +87,16 @@ get_move_column_use_case=use_case(MoveColumnCase)
 def get_body(schema):
     async def dependency(request: Request):
         content_type = request.headers.get("content-type", "")
-        if "application/json" in content_type:
-            raw_data = await request.json()
-        elif "application/x-www-form-urlencoded" in content_type:
-            raw_data = dict(await request.form())
-        else:
-            raise UnsupportedMediaTypeError
-        return schema(**raw_data)
+        try:
+            if "application/json" in content_type:
+                raw_data = await request.json()
+            elif "application/x-www-form-urlencoded" in content_type:
+                raw_data = dict(await request.form())
+            else:
+                raise UnsupportedMediaTypeError
+            return schema.model_validate(raw_data)
+        except ValueError as exc:  # битый JSON или данные не прошли схему
+            raise InvalidRequestError from exc
 
     return dependency
 

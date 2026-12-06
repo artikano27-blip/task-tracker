@@ -43,9 +43,15 @@ class ColumnRepository:
         return result.scalar_one_or_none()
 
     async def update(self, column: Column, column_in: ColumnUpdate) -> Column:
-        update_data = column_in.model_dump(exclude_unset=True)
+        update_data = column_in.model_dump(exclude_unset=True, exclude_none=True)
         for field, value in update_data.items():
             setattr(column, field, value)
+        await self.db.flush()
+        await self.db.refresh(column)
+        return column
+
+    async def move(self, column: Column, position: int) -> Column:
+        column.position = position
         await self.db.flush()
         await self.db.refresh(column)
         return column
