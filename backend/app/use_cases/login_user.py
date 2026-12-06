@@ -1,3 +1,5 @@
+import asyncio
+
 from app.core.exceptions import InvalidCredentialsError, MaxSessionsReachedError
 from app.core.security import verify_password
 from app.core.unit_of_work import SqlAlchemyUnitOfWork
@@ -16,8 +18,11 @@ class LoginCase:
     async def execute(self, user_in: UserLogin) -> AuthResult:
         async with self.unit:
             user = await self.unit.users.get_by_username(user_in.username)
-            if not user or not verify_password(user_in.password, user.hashed_password):
-                raise InvalidCredentialsError
+
+        if not user or not await asyncio.to_thread(
+                verify_password, user_in.password, user.hashed_password
+        ):
+            raise InvalidCredentialsError
 
         if await self.session_repo.get_sessions_count(user.id) >= settings.MAX_SESSIONS_COUNT:
             raise MaxSessionsReachedError
