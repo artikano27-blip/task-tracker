@@ -2,7 +2,7 @@ import { createColumn, deleteColumn, updateColumn } from '../api/columnsApi.js';
 import { createTask, deleteTask, updateTask } from '../api/tasksApi.js';
 import { loadBoard } from '../components/board.js';
 import { showToast } from '../components/toast.js';
-
+import { escapeHtml } from '../utils/escape.js';
 //  Инициализация всех пользовательских действий на доске
 export function initBoardHandlers() {
 
@@ -69,7 +69,7 @@ export function initBoardHandlers() {
         const $currentTitle = $(this).find('.column-title');
         const currentText = $currentTitle.text();
 
-        $currentTitle.html(`<input type="text" class="form-control form-control-sm" value="${currentText}" data-old="${currentText}">`);
+        $currentTitle.html(`<input type="text" class="form-control form-control-sm" value="${escapeHtml(currentText)}" data-old="${escapeHtml(currentText)}">`);
         $currentTitle.find('input').trigger('focus').select();
     });
 

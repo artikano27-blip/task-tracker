@@ -1,4 +1,6 @@
 import smtplib
+
+from confluent_kafka import KafkaException
 from sqlalchemy.exc import OperationalError
 
 from typing import AsyncGenerator
@@ -13,7 +15,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession, create_asyn
 
 from app.core.celery_app import celery_app
 from app.core.config import settings
-from app.core.providers import get_email_service, get_event_service, get_uow
+from app.core.providers import get_email_service, get_event_service, get_task_queue_service
 from app.core.unit_of_work import SqlAlchemyUnitOfWork
 
 logger = logging.getLogger(__name__)
@@ -61,7 +63,7 @@ def send_registration_email(recipient_email: str, username: str) -> None:
 @celery_app.task(
     max_retries=3,
     default_retry_delay=60,
-    autoretry_for=(TimeoutError, OSError, OperationalError),
+    autoretry_for=(TimeoutError, OSError, OperationalError, KafkaException, BufferError),
     retry_backoff=True,
     rate_limit="2/s",
 )
@@ -84,10 +86,10 @@ def process_user_daily_summary(user_id: str) -> None:
                  retry_backoff=True)
 def dispatch_daily_summaries() -> None:
     from app.use_cases.dispatch_daily_summaries import DispatchDailySummariesCase
-
+    queue = get_task_queue_service()
     async def _run() -> None:
         async with get_celery_uow() as uow:
-            use_case = DispatchDailySummariesCase(uow)
+            use_case = DispatchDailySummariesCase(uow,queue)
             await use_case.execute()
 
     asyncio.run(_run())

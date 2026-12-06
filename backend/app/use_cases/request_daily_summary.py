@@ -21,8 +21,9 @@ class RequestDailySummaryCase:
             if not user or not user.email:
                 return
             tasks = await self.unit.tasks.daily_task_filter(user_id, time_threshold)
+            pending_count, pending = await self.unit.tasks.pending_summary(user_id)
 
-        report = DailyTaskReport()
+        report = DailyTaskReport(pending=pending, pending_count=pending_count)
         for task in tasks:
             if task.completed_at and task.completed_at >= time_threshold:
                 report.completed.append(task.label_text)

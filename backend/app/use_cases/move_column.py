@@ -1,7 +1,7 @@
 import uuid
 
 from app.core.unit_of_work import SqlAlchemyUnitOfWork
-from app.schemas.column import ColumnMove, ColumnResponse, ColumnUpdate
+from app.schemas.column import ColumnMove, ColumnResponse
 from app.use_cases.queries import  get_column_for_user
 
 
@@ -12,24 +12,17 @@ class MoveColumnCase:
     async def execute(self, column_id: uuid.UUID, user_id: uuid.UUID, column_in: ColumnMove) -> ColumnResponse:
         async with self.unit:
             column = await get_column_for_user(self.unit.columns, column_id, user_id)
-            if column.position == column_in.new_position:
+            max_pos = await self.unit.columns.get_max_position(user_id)
+            new_position = min(column_in.new_position, max_pos)
+
+            if column.position == new_position:
                 return ColumnResponse.model_validate(column)
 
-            if column.position < column_in.new_position:
+            if column.position < new_position:
                 await self.unit.columns.shift_range(
-                    user_id=user_id,
-                    start_pos=column.position + 1,
-                    end_pos=column_in.new_position,
-                    step=-1
-                )
-
-            elif column.position > column_in.new_position:
+                    user_id=user_id, start_pos=column.position + 1, end_pos=new_position, step=-1)
+            else:
                 await self.unit.columns.shift_range(
-                    user_id=user_id,
-                    start_pos=column_in.new_position,
-                    end_pos=column.position - 1,
-                    step=1
-                )
+                    user_id=user_id, start_pos=new_position, end_pos=column.position - 1, step=1)
 
-            column_update = ColumnUpdate(position=column_in.new_position)
-            return ColumnResponse.model_validate(await self.unit.columns.update(column, column_update))
+            return ColumnResponse.model_validate(await self.unit.columns.move(column, new_position))

@@ -76,5 +76,15 @@ class ColumnAccessDeniedError(AppException):
     message = "Service Error: доступ к ресурсу запрещен"
     code = "COLUMN_ACCESS_DENIED"
 
+class TaskQueueError(AppException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    message = "Очередь задач временно недоступна."
+    code = "TASK_QUEUE_UNAVAILABLE"
+
+class InvalidRequestError(AppException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    message = "Некорректные данные запроса."
+    code = "VALIDATION_ERROR"
+
 
 

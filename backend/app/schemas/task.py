@@ -1,22 +1,25 @@
 import datetime
 import uuid
 from dataclasses import dataclass, field
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Description = Annotated[str, StringConstraints(max_length=5000)]
 
 class TaskBase(BaseModel):
     label_text: str
     main_text: str = ""
 
-class TaskCreate(TaskBase):
-    column_id : uuid.UUID
+class TaskCreate(BaseModel):
+    label_text: Title
+    main_text: Description = ""
+    column_id: uuid.UUID
 
 class TaskUpdate(BaseModel):
-    label_text: str | None = None
-    main_text: str | None = None
-    column_id: uuid.UUID | None = None
-    position: int | None = None
+    label_text: Title | None = None
+    main_text: Description | None = None
     is_completed: bool | None = None
 
 class TaskResponse(TaskBase):
@@ -37,3 +40,5 @@ class DailyTaskReport:
     created: list[str] = field(default_factory=list)
     updated: list[str] = field(default_factory=list)
     completed: list[str] = field(default_factory=list)
+    pending: list[str] = field(default_factory=list)
+    pending_count: int = 0

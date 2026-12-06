@@ -8,7 +8,7 @@ from app.core.config import settings
 
 DATABASE_URL = settings.DATABASE_URL
 
-engine = create_async_engine(url=DATABASE_URL, echo=True)
+engine = create_async_engine(url=DATABASE_URL, echo=False, hide_parameters=True)
 async_session_maker = async_sessionmaker[AsyncSession](engine, expire_on_commit=False)
 
 class Base(DeclarativeBase):

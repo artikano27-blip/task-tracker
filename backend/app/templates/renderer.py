@@ -30,7 +30,7 @@ def format_summary_to_html(summary_text: str) -> str:
 def render_daily_summary(username: str, summary_text: str) -> str:
     template = env.get_template("daily_summary.html")
     return template.render(
-        username=username,  # Jinja2 сама экранирует username благодаря autoescape
+        username=username,
         formatted_content=format_summary_to_html(summary_text),
         app_url=settings.FRONTEND_URL,
     )

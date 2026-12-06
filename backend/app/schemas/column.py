@@ -1,17 +1,19 @@
 
 import uuid
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.schemas import TaskResponse
 from app.schemas.user import UserShortResponse
 
+ColumnTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 class ColumnCreate(BaseModel):
-    title: str
+    title: ColumnTitle
 
 class ColumnUpdate(BaseModel):
-    title: str | None = None
-    position: int | None = None
+    title: ColumnTitle | None = None
 
 class ColumnResponse(BaseModel):
     id: uuid.UUID

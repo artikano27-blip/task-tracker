@@ -1,7 +1,7 @@
-import { loginUser, registerUser, logoutUser } from '../api/authApi.js';
-import { showUserProfile, showAuthForms } from '../components/views.js';
-import { loadBoard } from '../components/board.js';
-import { showToast } from '../components/toast.js';
+import {loginUser, registerUser, logoutUser} from '../api/authApi.js';
+import {showUserProfile, showAuthForms} from '../components/views.js';
+import {loadBoard} from '../components/board.js';
+import {showToast} from '../components/toast.js';
 
 //  Инициализация обработчиков авторизации и регистрации
 export function initAuthHandlers() {
@@ -15,7 +15,7 @@ export function initAuthHandlers() {
         event.preventDefault();
         const data = {
             username: $('#login-username').val().trim(),
-            password: $('#login-password').val().trim()
+            password: $('#login-password').val()
         };
 
         $('#login-username, #login-password').removeClass('is-invalid');
@@ -41,12 +41,18 @@ export function initAuthHandlers() {
     $('#register-form').on('submit', async function (event) {
         event.preventDefault();
         const data = {
-            username: $('#reg-username').val(),
-            email: $('#reg-email').val(),
+            username: $('#reg-username').val().trim(),
+            email: $('#reg-email').val().trim(),
             password: $('#reg-password').val()
         };
 
-        $('#reg-username, #reg-email, #reg-confirm-password').removeClass('is-invalid');
+        $('#reg-username, #reg-email, #reg-confirm-password, #reg-password').removeClass('is-invalid');
+
+        if (data.password.length < 8) {
+            $('#reg-password').addClass('is-invalid');
+            return;
+        }
+
         $('#regBtn').prop('disabled', true);
 
         if ($('#reg-confirm-password').val() !== data.password) {
@@ -57,7 +63,7 @@ export function initAuthHandlers() {
 
         try {
             await registerUser(data);
-            const user = await loginUser({ username: data.username, password: data.password });
+            const user = await loginUser({username: data.username, password: data.password});
             showUserProfile(user);
             await loadBoard();
         } catch (error) {
