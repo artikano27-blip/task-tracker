@@ -40,3 +40,5 @@ class DailyTaskReport:
     created: list[str] = field(default_factory=list)
     updated: list[str] = field(default_factory=list)
     completed: list[str] = field(default_factory=list)
+    pending: list[str] = field(default_factory=list)
+    pending_count: int = 0

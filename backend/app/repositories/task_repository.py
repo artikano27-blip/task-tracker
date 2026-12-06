@@ -77,4 +77,14 @@ class TaskRepository:
         result = await self.db.execute(filtered_tasks)
         return result.scalars().all()
 
+    async def pending_summary(self, user_id: uuid.UUID, limit: int = 10) -> tuple[int, list[str]]:
+        cond = (Task.author_id == user_id, Task.is_completed.is_(False))
+        count = (await self.db.execute(
+            select(func.count()).select_from(Task).where(*cond)
+        )).scalar_one()
+        titles = (await self.db.execute(
+            select(Task.label_text).where(*cond).order_by(Task.timestamp).limit(limit)
+        )).scalars().all()
+        return count, list(titles)
+
 
