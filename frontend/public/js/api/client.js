@@ -21,7 +21,6 @@ $.ajax = async function (options) {
         // Пропускаем ошибки не 401 или служебные роуты авторизации
         if (
             error.status !== 401 ||
-            url.includes('/auth/login') ||
             url.includes('/auth/session') ||
             url.includes('/auth/refresh')
         ) {

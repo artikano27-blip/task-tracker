@@ -16,6 +16,8 @@ export function showUserProfile(user) {
 //  Возврат к экрану авторизации и сброс полей ввода
 export function showAuthForms() {
     switchView('auth-view');
+    $('#board-columns').empty();
+    bootstrap.Modal.getInstance('#cardModal')?.hide();
     $('#login-form')[0].reset();
     $('#register-form')[0].reset();
     $('#login-form, #register-form').find('.is-invalid').removeClass('is-invalid');
@@ -25,6 +27,9 @@ export function showAuthForms() {
 
 //  Реакция на устаревшую или недействительную сессию
 export function handleSessionExpired() {
+    const wasInApp = !$('#tasks-view').hasClass('d-none');
     showAuthForms();
-    showToast('Сессия истекла. Пожалуйста, войдите снова.');
+    if (wasInApp) {
+        showToast('Сессия истекла. Пожалуйста, войдите снова.');
+    }
 }
