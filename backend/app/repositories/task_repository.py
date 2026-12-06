@@ -20,7 +20,7 @@ class TaskRepository:
         return result.scalar_one_or_none()
 
     async def get_all_by_author(self,author_id:uuid.UUID) -> Sequence[Task]:
-        query = select(Task).where(Task.author_id == author_id).order_by(Task.position.desc())
+        query = select(Task).where(Task.author_id == author_id).order_by(Task.position.asc())
         result = await self.db.execute(query)
         return result.scalars().all()
 
@@ -37,9 +37,16 @@ class TaskRepository:
         return task
 
     async def update(self, task: Task, task_in: TaskUpdate) -> Task:
-        update_data = task_in.model_dump(exclude_unset=True)
+        update_data = task_in.model_dump(exclude_unset=True, exclude_none=True)
         for field, value in update_data.items():
             setattr(task, field, value)
+        await self.db.flush()
+        await self.db.refresh(task)
+        return task
+
+    async def move(self, task: Task, column_id: uuid.UUID, position: int) -> Task:
+        task.column_id = column_id
+        task.position = position
         await self.db.flush()
         await self.db.refresh(task)
         return task
@@ -53,7 +60,7 @@ class TaskRepository:
             update(Task)
             .where(Task.column_id == column_id)
             .where(Task.position >= from_position)
-            .values(position=Task.position + step)
+            .values(position=Task.position + step, updated_at=Task.updated_at)
         )
         await self.db.execute(query)
 
@@ -62,7 +69,7 @@ class TaskRepository:
             update(Task)
             .where(Task.column_id == column_id)
             .where(Task.position.between(start_pos,end_pos))
-            .values(position=Task.position + step)
+            .values(position=Task.position + step, updated_at=Task.updated_at)
         )
         await self.db.execute(query)
 
