@@ -12,9 +12,7 @@ class Settings(BaseSettings):
   )
 
   # База данных PostgreSQL (для asyncpg / SQLAlchemy)
-  DATABASE_URL: str = (
-      "postgresql+asyncpg://postgres:postgres@localhost:5432/task_db"
-  )
+  DATABASE_URL: str = Field(...)
   DEFAULT_COLUMNS: tuple[str, ...] = ("К выполнению", "В работе", "Готово")
   # Подключение к Kafka
   # По умолчанию localhost для локального запуска; в Docker переопределится через .env
@@ -28,7 +26,7 @@ class Settings(BaseSettings):
   SMTP_USER: str = Field(...)
   SMTP_PASSWORD: str = Field(...)
   SMTP_FROM_EMAIL: str = Field(...)
-
+  COOKIE_SECURE: bool = False
 
   REDIS_HOST: str = "localhost"
   REDIS_PORT: int = 6379
@@ -36,7 +34,7 @@ class Settings(BaseSettings):
   ALGORITHM: str = "HS256"
   ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
   REFRESH_TOKEN_EXPIRE_DAYS: int = 30
-  CELERY_BROKER_URL: str = "amqp://guest:guest@rabbitmq:5672//"
+  CELERY_BROKER_URL: str = Field(...)
 
   MAX_SESSIONS_COUNT: int = 5
 settings = Settings()
