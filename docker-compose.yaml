@@ -4,8 +4,7 @@ services:
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
     env_file:
       - .env
-    ports:
-      - "8000:8000"
+    ports: ["127.0.0.1:8000:8000"]
     restart: unless-stopped
     depends_on:
         postgres: { condition: service_healthy }
@@ -32,8 +31,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "5432:5432"
+    ports: ["127.0.0.1:5432:5432"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -46,9 +44,7 @@ services:
     image: rabbitmq:3-management
     container_name: task-rabbit
     restart: unless-stopped
-    ports:
-      - "5672:5672"
-      - "15672:15672"
+    ports: ["127.0.0.1:5672:5672", "127.0.0.1:15672:15672"]
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
@@ -65,8 +61,7 @@ services:
     image: redis:alpine
     container_name: task-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
+    ports: ["127.0.0.1:6379:6379"]
     volumes:
       - redis_data:/data
     healthcheck:
@@ -141,8 +136,7 @@ services:
   kafka:
     image: apache/kafka:latest
     container_name: kafka
-    ports:
-      - "9092:9092"
+    ports: ["127.0.0.1:9092:9092"]
     environment:
       # Идентификатор узла и роли в режиме KRaft
       KAFKA_NODE_ID: 1
