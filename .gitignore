@@ -19,3 +19,11 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+
+# Кэши и служебные файлы
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+celerybeat-schedule*
+.DS_Store
